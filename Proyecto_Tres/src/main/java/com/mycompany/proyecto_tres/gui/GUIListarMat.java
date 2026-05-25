@@ -4,6 +4,11 @@
  */
 package com.mycompany.proyecto_tres.gui;
 
+import com.mycompany.proyecto_tres.model.Matricula;
+import com.mycompany.proyecto_tres.servicios.ServicioMatricula;
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author pauda
@@ -17,6 +22,7 @@ public class GUIListarMat extends javax.swing.JFrame {
      */
     public GUIListarMat() {
         initComponents();
+        setLocationRelativeTo(this);
     }
 
     /**
@@ -28,21 +34,77 @@ public class GUIListarMat extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        btnListarTodo = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblMatriculas = new javax.swing.JTable();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Listar Matricula");
+
+        btnListarTodo.setText("Listar Todo");
+        btnListarTodo.addActionListener(this::btnListarTodoActionPerformed);
+
+        tblMatriculas.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Id Matricula", "Semestre", "Id Curso", "Doc Estudiante"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Integer.class, java.lang.String.class, java.lang.Integer.class, java.lang.Integer.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        jScrollPane1.setViewportView(tblMatriculas);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(318, 318, 318)
+                        .addComponent(btnListarTodo, javax.swing.GroupLayout.PREFERRED_SIZE, 146, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(34, 34, 34)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 707, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(36, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addGap(30, 30, 30)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 177, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(btnListarTodo)
+                .addContainerGap(32, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnListarTodoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnListarTodoActionPerformed
+
+        List <Matricula> matriculas = ServicioMatricula.listarMatriculas();
+        DefaultTableModel model = (DefaultTableModel) tblMatriculas.getModel();
+        model.setRowCount(0);
+        for(Matricula e : matriculas){
+            model.addRow(new Object[]{e.getIdMatricula(),e.getSemestre(),e.getIdCurso(),e.getDocEst()});
+        }
+    }//GEN-LAST:event_btnListarTodoActionPerformed
 
     /**
      * @param args the command line arguments
@@ -70,5 +132,8 @@ public class GUIListarMat extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnListarTodo;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable tblMatriculas;
     // End of variables declaration//GEN-END:variables
 }

@@ -10,6 +10,7 @@ import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Updates;
 import com.mycompany.proyecto_tres.data.DatabaseConnection;
 import com.mycompany.proyecto_tres.model.Curso;
+import com.mycompany.proyecto_tres.model.CursosLista;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -107,31 +108,76 @@ public class ServicioCurso {
         }     
     }
     
-    public static List<Curso> listarCursos() {
+    public static List<CursosLista> listarCursos() {
         int idCurso;
-        String nombre;
+        String nombreCurso;
         double costo;
         boolean isVirtual;
         String estado;
-        Curso curso = null;
+        CursosLista curso = null;
         
-        List<Curso> cursosActivos = new ArrayList<>();
+        List<CursosLista> cursosActivos = new ArrayList<>();
 
         try {
             
             MongoDatabase db = DatabaseConnection.getDatabase();
             MongoCollection<Document> coleccion = db.getCollection("Cursos");
             
-            var filtro = Filters.eq("Estado", "Activo");
+            List<Document> pipeline = Arrays.asList(
+            // 1. Filtrar solo cursos activos
+            new Document("$match", Filters.eq("Estado", "Activo")),
+
+            // 2. Unir con Matriculas usando el _id del curso
+            new Document("$lookup", new Document("from", "Matriculas")
+                    .append("localField", "_id")
+                    .append("foreignField", "Curso_ref")
+                    .append("as", "info_matriculas")),
+
+            // 3. Descomponer el array de matrículas para procesarlas individualmente
+            new Document("$unwind", new Document("path", "$info_matriculas")
+            .append("preserveNullAndEmptyArrays", true)),
+
+            // 4. Unir con Estudiantes usando el Estudiante_ref que está dentro de la matrícula
+            new Document("$lookup", new Document("from", "Estudiantes")
+                    .append("localField", "info_matriculas.Estudiante_ref")
+                    .append("foreignField", "_id")
+                    .append("as", "info_estudiante")),
+
+            // 5. Descomponer el array del estudiante obtenido
+            new Document("$unwind", new Document("path", "$info_estudiante")
+            .append("preserveNullAndEmptyArrays", true))
+            );
             
-            for (Document doc : coleccion.find(filtro)) {
+            
+            for (Document doc : coleccion.aggregate(pipeline)) {
+            
+                // A. Atributos del Curso
                 idCurso = doc.getInteger("Id_Curso");
-                nombre = doc.getString("Nombre");
+                nombreCurso = doc.getString("Nombre");
                 costo = doc.getDouble("Costo");
                 isVirtual = doc.getBoolean("EsVirtual");
                 estado = doc.getString("Estado");
                 
-                curso = new Curso(idCurso, nombre, costo, isVirtual, estado);
+                int idMatTexto = 0;
+                String semestre = "Sin Matrícula";
+                int docEst = 0;
+                String nombreEst = "Sin Estudiante";
+
+                // B. Atributos de la Matrícula (Se extraen del subdocumento "info_matriculas")
+                if (doc.get("info_matriculas") != null) {
+                    Document matDoc = (Document) doc.get("info_matriculas");
+                    idMatTexto = matDoc.getInteger("Id_Matricula");
+                    semestre = matDoc.getString("Semestre");
+                }
+
+                // Validamos si la matrícula tiene un estudiante amarrado
+                if (doc.get("info_estudiante") != null) {
+                    Document estDoc = (Document) doc.get("info_estudiante");
+                    docEst = estDoc.getInteger("Doc_Estudiante");
+                    nombreEst = estDoc.getString("Nombre");
+                }
+                
+                curso = new CursosLista(idCurso, nombreCurso, costo, isVirtual, estado, idMatTexto, semestre, docEst, nombreEst);
 
                 // Agregamos el objeto 
                 cursosActivos.add(curso);

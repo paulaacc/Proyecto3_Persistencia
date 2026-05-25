@@ -4,6 +4,10 @@
  */
 package com.mycompany.proyecto_tres.gui;
 
+import com.mycompany.proyecto_tres.model.Matricula;
+import com.mycompany.proyecto_tres.servicios.ServicioMatricula;
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author pauda
@@ -17,6 +21,7 @@ public class GUIAdicionarMat extends javax.swing.JFrame {
      */
     public GUIAdicionarMat() {
         initComponents();
+        setLocationRelativeTo(this);
     }
 
     /**
@@ -28,21 +33,130 @@ public class GUIAdicionarMat extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        txtDocEst = new javax.swing.JTextField();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        txtSemestre = new javax.swing.JTextField();
+        txtIdCurso = new javax.swing.JTextField();
+        jLabel6 = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
+        btnGuardar = new javax.swing.JButton();
+        txtIdMat = new javax.swing.JTextField();
+        jLabel4 = new javax.swing.JLabel();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Adicionar Matricula");
+
+        jLabel2.setText("Semestre:");
+
+        jLabel3.setText("Id Curso:");
+
+        jLabel6.setText("Doc estudiante: ");
+
+        jLabel1.setText("Ingrese los datos de matricula");
+
+        btnGuardar.setText("Guardar");
+        btnGuardar.addActionListener(this::btnGuardarActionPerformed);
+
+        jLabel4.setText("Id matricula:");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(38, 38, 38)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel1)
+                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                        .addComponent(btnGuardar)
+                        .addGroup(layout.createSequentialGroup()
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                .addGroup(layout.createSequentialGroup()
+                                    .addComponent(jLabel6)
+                                    .addGap(23, 23, 23))
+                                .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                        .addComponent(jLabel2, javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addComponent(jLabel4, javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.LEADING))
+                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)))
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(txtIdCurso, javax.swing.GroupLayout.DEFAULT_SIZE, 254, Short.MAX_VALUE)
+                                .addComponent(txtSemestre)
+                                .addComponent(txtDocEst)
+                                .addComponent(txtIdMat)))))
+                .addContainerGap(39, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap(26, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(jLabel1)
+                        .addGap(28, 28, 28)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel4)
+                            .addComponent(txtIdMat, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel2)
+                            .addComponent(txtSemestre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel3)
+                            .addComponent(txtIdCurso, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addComponent(jLabel6))
+                    .addComponent(txtDocEst, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(26, 26, 26)
+                .addComponent(btnGuardar)
+                .addGap(45, 45, 45))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
+        //Valida que no esten vacios los campos
+        if (txtIdMat.getText().trim().isEmpty() || txtSemestre.getText().trim().isEmpty() || txtIdCurso.getText().trim().isEmpty() || txtDocEst.getText().trim().isEmpty()){
+            JOptionPane.showMessageDialog(this,"Debe ingresar todos los Datos");
+            return;
+        }
+        //Valida que los valores ingresados sean numericos
+        int id;
+        int idCurso;
+        int docEst;
+
+        try{
+            id = Integer.parseInt(txtIdMat.getText().trim());
+            idCurso = Integer.parseInt(txtIdCurso.getText().trim());
+            docEst = Integer.parseInt(txtDocEst.getText().trim());
+            
+        }catch(NumberFormatException e){
+            JOptionPane.showMessageDialog(this,"Los Id/Documento deben ser numéricos");
+            return;
+        }
+
+        //Validar que los valores ingresados no sean negativos
+        if (id < 0 || idCurso < 0 || docEst < 0){
+            JOptionPane.showMessageDialog(this,"No se pueden ingresar valores negativos");
+            return;
+        }
+
+        String semestre = txtSemestre.getText().trim();
+        
+        Matricula nuevo = new Matricula (id,semestre,idCurso,docEst);
+
+        boolean res = ServicioMatricula.grabarMat(nuevo);
+
+        if (res){
+            JOptionPane.showInternalMessageDialog(null, "Matricula registrada exitosamente");
+        }else{
+            JOptionPane.showInternalMessageDialog(null, "Error al registrar matricula");
+        }
+    }//GEN-LAST:event_btnGuardarActionPerformed
 
     /**
      * @param args the command line arguments
@@ -70,5 +184,15 @@ public class GUIAdicionarMat extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnGuardar;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JTextField txtDocEst;
+    private javax.swing.JTextField txtIdCurso;
+    private javax.swing.JTextField txtIdMat;
+    private javax.swing.JTextField txtSemestre;
     // End of variables declaration//GEN-END:variables
 }
